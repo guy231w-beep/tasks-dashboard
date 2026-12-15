@@ -442,6 +442,22 @@
     .style-pdf { background-color: #ddebf7; color: #1f4e79; }
     .style-dev { background-color: #e2efda; color: #375623; }
     .style-sales { background-color: #fff2cc; color: #b45309; border: 2px solid #f59e0b; }
+    .style-release { background-color: #1e3a5f; color: #ffffff; }
+
+    /* Version row (right under the months) */
+    table.roadmap-table tbody tr.release-row { height: 56px; }
+    tr.release-row td { background: #f1f5fb; border-bottom: 2px solid #9fb3d1; }
+    tr.release-row .task-cell-box,
+    tr.release-row .empty-month-cell { height: 56px; }
+    tr.release-row td.member-name-cell {
+      color: #1e3a5f;
+      background: #e8eef8;
+      vertical-align: middle !important;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+    }
+    tr.release-row .task-label { font-size: 12.5px; }
+    tr.release-row .subtask-pill { background: rgba(255,255,255,0.92); }
 
     /* Modal Window */
     .modal-overlay {
@@ -863,6 +879,7 @@
           <option value="style-pdf">Light Blue (PDF/Atlas)</option>
           <option value="style-dev">Soft Green (Dev & Alignment)</option>
           <option value="style-sales">Gold (Sales)</option>
+          <option value="style-release">Navy (Version)</option>
         </select>
         <button class="btn btn-danger" style="padding:6px 10px;font-size:12px;" title="Delete this task" onclick="deleteActiveTaskFromModal()">🗑️</button>
       </div>
@@ -958,6 +975,7 @@
             <option value="style-pdf">Light Blue (PDF/Atlas)</option>
             <option value="style-dev">Soft Green (Dev & Alignment)</option>
             <option value="style-sales">Gold (Sales)</option>
+          <option value="style-release">Navy (Version)</option>
           </select>
         </div>
 
@@ -1472,6 +1490,8 @@
         row.tasks.sort((a, b) => getHS(a) - getHS(b));
 
         const tr = document.createElement('tr');
+        const isReleaseRow = row.kind === 'release';
+        if (isReleaseRow) tr.className = 'release-row';
         const tdMember = document.createElement('td');
         tdMember.className = 'member-name-cell';
         tdMember.title = `Click to view all tasks for ${row.member}`;
@@ -1532,7 +1552,7 @@
             if (h % 2 === 1) td.className = 'half-second';
             const emptyDiv = document.createElement('div');
             emptyDiv.className = 'empty-month-cell';
-            emptyDiv.textContent = isReadOnly ? '' : '+ Add';
+            emptyDiv.textContent = isReadOnly ? '' : (isReleaseRow ? '+ Version' : '+ Add');
             if (!isReadOnly) {
               emptyDiv.onclick = () => openAddTaskModal(rIdx, currentHalf);
             }
@@ -1754,6 +1774,12 @@
       document.getElementById('add-task-person').textContent =
         `${rowsData[rowIdx].member} • ${MONTHS[monthIdx]}`;
       document.getElementById('new-task-title').value = '';
+      if (rowsData[rowIdx].kind === 'release') {
+        document.getElementById('new-task-style').value = 'style-release';
+        document.getElementById('new-task-title').placeholder = 'e.g., v1.0 Beta';
+      } else {
+        document.getElementById('new-task-title').placeholder = 'e.g., Arcitecture refacturing, QA...';
+      }
       document.getElementById('add-task-modal').classList.add('open');
       setTimeout(() => document.getElementById('new-task-title').focus(), 50);
     }
@@ -1803,6 +1829,15 @@
 
       document.getElementById('edit-main-title').value = task.title;
       document.getElementById('edit-main-style').value = task.style;
+
+      // Versions list their contents instead of sub-tasks
+      const isRelease = row.kind === 'release';
+      document.getElementById('modal-instruction').textContent = isRelease
+        ? (isReadOnly ? 'What this version includes:' : 'What this version includes (Click to mark as done • Drag ⠿ to reorder):')
+        : (isReadOnly ? 'Sub-tasks List (Read-Only Mode):' : 'Sub-tasks List (Click to cross out • Drag ⠿ to reorder):');
+      document.getElementById('new-subtask-input').placeholder = isRelease
+        ? 'Add something included in this version and press Enter...'
+        : 'Type a new sub-task and press Enter or Add...';
 
       renderSubtasks();
       document.getElementById('subtask-modal').classList.add('open');
