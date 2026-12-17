@@ -988,7 +988,10 @@
       <div id="release-body" class="release-body"></div>
       <div class="release-tools">
         <span id="release-source"></span>
-        <button class="link-btn edit-only" id="release-basic-edit" onclick="openReleaseBasics()">✏️ Edit name, color or delete</button>
+        <span style="display:flex;gap:14px;align-items:center;">
+          <button class="link-btn edit-only" id="release-basic-edit" onclick="openReleaseBasics()">✏️ Edit name or color</button>
+          <button class="link-btn edit-only" id="release-delete" style="color:#dc2626;" onclick="deleteReleaseFromModal()">🗑️ Delete version</button>
+        </span>
       </div>
     </div>
   </div>
@@ -1631,9 +1634,9 @@
               controlsHtml = `
                 <div class="resize-handle left" title="Drag left or right to change start month" onmousedown="startResize(event, ${rIdx}, ${tIdx}, 'start')"></div>
                 <div class="resize-handle right" title="Drag left or right to change end month" onmousedown="startResize(event, ${rIdx}, ${tIdx}, 'end')"></div>
-                <div class="cell-actions">
+                ${isReleaseRow ? '' : `<div class="cell-actions">
                   <button class="cell-icon-btn del" title="Delete this task" onclick="quickDeleteTask(event, ${rIdx}, ${tIdx})">✕</button>
-                </div>
+                </div>`}
               `;
             }
 
@@ -1754,6 +1757,7 @@
       intro.textContent = rel.intro || '';
       document.getElementById('release-source').textContent = rel.source || '';
       document.getElementById('release-basic-edit').style.display = (ref && !isReadOnly) ? '' : 'none';
+      document.getElementById('release-delete').style.display = (ref && !isReadOnly) ? '' : 'none';
 
       const body = document.getElementById('release-body');
       body.innerHTML = (rel.items || []).map((it, i) => {
@@ -1797,6 +1801,18 @@
     function closeReleaseModal() {
       document.getElementById('release-modal').classList.remove('open');
     }
+    function deleteReleaseFromModal() {
+      if (isReadOnly || !releaseRef) return;
+      const task = rowsData[releaseRef.rowIdx].tasks[releaseRef.taskIdx];
+      if (!task || !confirm(`Delete version ${task.title} and all its details?`)) return;
+      pushHistory();
+      rowsData[releaseRef.rowIdx].tasks.splice(releaseRef.taskIdx, 1);
+      releaseRef = null;
+      saveData();
+      closeReleaseModal();
+      showToast(`🗑️ Version ${task.title} deleted (click Undo to restore)`);
+    }
+
     function openReleaseBasics() {
       if (!releaseRef) return;
       const ref = releaseRef;
@@ -2052,6 +2068,9 @@
 
     function deleteActiveTaskFromModal() {
       if (isReadOnly || !activeTaskRef) return;
+      const aRow = rowsData[activeTaskRef.rowIdx];
+      const aTask = aRow.tasks[activeTaskRef.taskIdx];
+      if (aRow.kind === 'release' && !confirm(`Delete version ${aTask.title}?`)) return;
       pushHistory();
       rowsData[activeTaskRef.rowIdx].tasks.splice(activeTaskRef.taskIdx, 1);
       saveData();
