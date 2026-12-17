@@ -459,6 +459,57 @@
     tr.release-row .task-label { font-size: 12.5px; }
     tr.release-row .subtask-pill { background: rgba(255,255,255,0.92); }
 
+    /* Version label cell chips */
+    .release-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .release-chip {
+      font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      border: 1px solid #9fb3d1; background: #ffffff; color: #1e3a5f; cursor: pointer;
+      font-family: inherit; letter-spacing: 0;
+    }
+    .release-chip:hover { background: #1e3a5f; color: #ffffff; }
+    .release-chip.done { border-color: #86c79a; color: #166534; }
+    .release-chip.done:hover { background: #166534; color: #fff; }
+
+    /* Version details window */
+    .release-card { max-width: 760px; max-height: 92vh; padding: 18px 20px; gap: 12px; }
+    .release-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
+    .release-version { font-size: 26px; font-weight: 800; color: #0f2a44; line-height: 1.1; }
+    .release-target { font-size: 13px; color: #475569; margin-top: 4px; }
+    .release-state { font-size: 12px; font-weight: 700; color: #1d4ed8; margin-top: 2px; }
+    .release-state.released { color: #15803d; }
+    .release-intro { font-size: 13px; color: #475569; line-height: 1.5; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; }
+    .release-body { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+    .scope-item { border: 1px solid #e2e8f0; border-radius: 10px; background: #ffffff; }
+    .scope-item > summary, .scope-row {
+      list-style: none; display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; cursor: pointer; user-select: none;
+    }
+    .scope-row { cursor: default; }
+    .scope-item > summary::-webkit-details-marker { display: none; }
+    .scope-caret { color: #94a3b8; font-size: 11px; width: 12px; transition: transform 0.15s ease; flex-shrink: 0; }
+    .scope-item[open] > summary .scope-caret { transform: rotate(90deg); }
+    .scope-dot { width: 7px; height: 7px; border-radius: 50%; background: #f97316; flex-shrink: 0; }
+    .scope-title { font-weight: 700; font-size: 14px; color: #0f172a; flex: 1; min-width: 0; }
+    .scope-when { font-size: 11.5px; color: #64748b; font-weight: 600; white-space: nowrap; }
+    .status-chip { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+    .tone-blue { background: #dbeafe; color: #1d4ed8; }
+    .tone-gray { background: #f1f5f9; color: #475569; }
+    .tone-orange { background: #ffedd5; color: #c2410c; }
+    .tone-green { background: #dcfce7; color: #15803d; }
+    .jira-key { font-size: 11.5px; font-weight: 600; color: #3b6a96; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .jira-key.none { color: #94a3b8; font-weight: 500; }
+    .scope-content { padding: 0 12px 12px 34px; display: flex; flex-direction: column; gap: 8px; }
+    .scope-note { font-size: 13px; color: #475569; line-height: 1.45; }
+    .scope-group-label { font-size: 11.5px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
+    .scope-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+    .scope-list li { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: #1e293b; padding: 5px 0; border-bottom: 1px dashed #edf1f7; }
+    .scope-list li:last-child { border-bottom: none; }
+    .scope-list .scope-list { padding-left: 16px; }
+    .scope-list li.has-children { flex-direction: column; gap: 0; }
+    .scope-list li .li-row { display: flex; justify-content: space-between; gap: 10px; }
+    .release-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11.5px; color: #94a3b8; border-top: 1px solid #e2e8f0; padding-top: 8px; }
+    .link-btn { background: none; border: none; color: #2563eb; font-size: 12px; font-weight: 600; cursor: pointer; padding: 0; font-family: inherit; }
+
     /* Modal Window */
     .modal-overlay {
       position: fixed;
@@ -915,6 +966,29 @@
         <input id="member-rename-input" class="text-input" type="text" title="Team member name" style="padding:6px 10px;font-size:13px;flex:1;min-width:0;" onkeydown="if(event.key==='Enter') renameActiveMember()" />
         <button class="btn" style="padding:6px 10px;font-size:12px;white-space:nowrap;" onclick="renameActiveMember()">✏️ Save name</button>
         <button class="btn btn-danger" style="padding:6px 10px;font-size:12px;white-space:nowrap;" onclick="removeActiveMember()">🗑️ Remove member</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Version Details Modal -->
+  <div id="release-modal" class="modal-overlay" onclick="if(event.target===this) closeReleaseModal()">
+    <div class="modal-card release-card">
+      <div class="release-head">
+        <div>
+          <div id="release-version" class="release-version"></div>
+          <div id="release-target" class="release-target"></div>
+          <div id="release-state" class="release-state"></div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button class="link-btn" id="release-expand-btn" onclick="toggleAllScope()">Expand all</button>
+          <button class="close-btn" onclick="closeReleaseModal()">✕</button>
+        </div>
+      </div>
+      <div id="release-intro" class="release-intro" style="display:none;"></div>
+      <div id="release-body" class="release-body"></div>
+      <div class="release-tools">
+        <span id="release-source"></span>
+        <button class="link-btn edit-only" id="release-basic-edit" onclick="openReleaseBasics()">✏️ Edit name, color or delete</button>
       </div>
     </div>
   </div>
@@ -1500,6 +1574,28 @@
           .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
           .replace(/\+/g, '+<wbr>');
         tdMember.onclick = () => openMemberOverview(rIdx);
+        if (isReleaseRow && row.extras) {
+          const chips = document.createElement('div');
+          chips.className = 'release-chips';
+          (row.extras.released || []).forEach(rel => {
+            const b = document.createElement('button');
+            b.className = 'release-chip done';
+            b.textContent = `${rel.version} ✓`;
+            b.title = `${rel.version}: released. Click for details`;
+            b.onclick = (ev) => { ev.stopPropagation(); openReleaseModal(rel, null); };
+            chips.appendChild(b);
+          });
+          if (row.extras.unassigned) {
+            const u = row.extras.unassigned;
+            const b = document.createElement('button');
+            b.className = 'release-chip';
+            b.textContent = `Unassigned (${(u.items || []).length})`;
+            b.title = 'Work not yet assigned to a release. Click for details';
+            b.onclick = (ev) => { ev.stopPropagation(); openReleaseModal(u, null); };
+            chips.appendChild(b);
+          }
+          tdMember.appendChild(chips);
+        }
         tr.appendChild(tdMember);
 
         let h = 0;
@@ -1519,11 +1615,14 @@
             box.title = task.title;
             box.onclick = (e) => {
               if (dragState && dragState.moved) return;
-              openModal(rIdx, tIdx);
+              if (task.release) openReleaseModal(task.release, { rowIdx: rIdx, taskIdx: tIdx });
+              else openModal(rIdx, tIdx);
             };
 
             let badgeHtml = '';
-            if (subs.length > 0) {
+            if (task.release && task.release.badge) {
+              badgeHtml = `<span class="subtask-pill">${escHtml(task.release.badge)}</span>`;
+            } else if (subs.length > 0) {
               badgeHtml = `<span class="subtask-pill">${doneCount}/${subs.length} Done</span>`;
             }
 
@@ -1617,6 +1716,92 @@
       }
 
       document.getElementById('member-modal').classList.add('open');
+    }
+
+    // ---- Version details (read-only, from the release plan) ----
+    function escHtml(v) {
+      return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function statusTone(st) {
+      const t = (st || '').toLowerCase();
+      if (t.includes('released') || t.includes('closed')) return 'tone-green';
+      if (t.includes('in progress')) return 'tone-blue';
+      if (t.includes('priority')) return 'tone-orange';
+      return 'tone-gray';
+    }
+    function jiraHtml(key) {
+      return key ? `<span class="jira-key">${escHtml(key)}</span>` : `<span class="jira-key none">No ticket yet</span>`;
+    }
+    function listHtml(items) {
+      return `<ul class="scope-list">${(items || []).map(it => {
+        const row = `<span>${escHtml(it.title)}</span>${it.jira ? `<span class="jira-key">${escHtml(it.jira)}</span>` : ''}`;
+        if (it.children && it.children.length) {
+          return `<li class="has-children"><div class="li-row">${row}</div>${listHtml(it.children)}</li>`;
+        }
+        return `<li>${row}</li>`;
+      }).join('')}</ul>`;
+    }
+    let releaseRef = null;
+    function openReleaseModal(rel, ref) {
+      releaseRef = ref;
+      document.getElementById('release-version').textContent = rel.version || '';
+      document.getElementById('release-target').textContent = rel.target || '';
+      const st = document.getElementById('release-state');
+      st.textContent = rel.state || '';
+      st.className = 'release-state' + ((rel.state || '').toLowerCase().includes('released') ? ' released' : '');
+      const intro = document.getElementById('release-intro');
+      intro.style.display = rel.intro ? 'block' : 'none';
+      intro.textContent = rel.intro || '';
+      document.getElementById('release-source').textContent = rel.source || '';
+      document.getElementById('release-basic-edit').style.display = (ref && !isReadOnly) ? '' : 'none';
+
+      const body = document.getElementById('release-body');
+      body.innerHTML = (rel.items || []).map((it, i) => {
+        const head = `
+          <span class="scope-dot"></span>
+          <span class="scope-title">${escHtml(it.title)}</span>
+          ${it.target ? `<span class="scope-when">${escHtml(it.target)}</span>` : ''}
+          ${it.status ? `<span class="status-chip ${statusTone(it.status)}">${escHtml(it.status)}</span>` : ''}
+          ${it.jira !== undefined ? jiraHtml(it.jira) : ''}`;
+        const hasDetail = it.note || (it.groups && it.groups.length);
+        if (!hasDetail) return `<div class="scope-item"><div class="scope-row"><span class="scope-caret"></span>${head}</div></div>`;
+        const groups = (it.groups || []).map(g => `
+          ${g.label ? `<div class="scope-group-label">${escHtml(g.label)}</div>` : ''}
+          ${listHtml(g.items)}`).join('');
+        return `<details class="scope-item"${i === 0 && (rel.items || []).length <= 3 ? ' open' : ''}>
+          <summary><span class="scope-caret">▶</span>${head}</summary>
+          <div class="scope-content">
+            ${it.note ? `<div class="scope-note">${escHtml(it.note)}</div>` : ''}
+            ${groups}
+          </div>
+        </details>`;
+      }).join('');
+      updateExpandLabel();
+      document.getElementById('release-modal').classList.add('open');
+    }
+    function updateExpandLabel() {
+      const all = [...document.querySelectorAll('#release-body details')];
+      const btn = document.getElementById('release-expand-btn');
+      btn.style.display = all.length ? '' : 'none';
+      btn.textContent = all.length && all.every(d => d.open) ? 'Collapse all' : 'Expand all';
+    }
+    function toggleAllScope() {
+      const all = [...document.querySelectorAll('#release-body details')];
+      const openAll = !all.every(d => d.open);
+      all.forEach(d => { d.open = openAll; });
+      updateExpandLabel();
+    }
+    document.addEventListener('toggle', (e) => {
+      if (e.target && e.target.closest && e.target.closest('#release-body')) updateExpandLabel();
+    }, true);
+    function closeReleaseModal() {
+      document.getElementById('release-modal').classList.remove('open');
+    }
+    function openReleaseBasics() {
+      if (!releaseRef) return;
+      const ref = releaseRef;
+      closeReleaseModal();
+      openModal(ref.rowIdx, ref.taskIdx);
     }
 
     // ---- Team members: add / rename / remove ----
